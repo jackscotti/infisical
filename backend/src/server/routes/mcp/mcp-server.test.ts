@@ -218,7 +218,7 @@ describe("MCP tools", () => {
           environmentSlug: "dev",
           secretPath: "/app",
           sourceEnvironmentSlug: "prod",
-          sourceSecretPath: "shared/"
+          sourceSecretPath: "shared//"
         }
       },
       { secretImport: { createImport } }
