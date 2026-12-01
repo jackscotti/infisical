@@ -16,6 +16,7 @@ import {
 } from "@app/lib/errors";
 import { logger } from "@app/lib/logger";
 import { isScopeNarrowedRequest } from "@app/lib/request-context/oauth-delegation";
+import { toHttpError } from "@app/server/lib/domain-errors";
 import { getPermissionDenialDetails } from "@app/server/plugins/audit-log-permission-denied";
 import { TPostHogEvent } from "@app/services/telemetry/telemetry-types";
 
@@ -38,14 +39,15 @@ const $getToolErrorMessage = (error: unknown, toolName: string, actorId: string)
     return `You are not allowed to ${error.denial.action} on ${error.denial.subject}`;
   }
   if (error instanceof ForbiddenError) return `You are not allowed to ${error.action} on ${error.subjectType}`;
+  const httpError = error instanceof Error ? toHttpError(error) : error;
   if (
-    error instanceof BadRequestError ||
-    error instanceof NotFoundError ||
-    error instanceof ForbiddenRequestError ||
-    error instanceof UnauthorizedError ||
-    error instanceof ConflictError
+    httpError instanceof BadRequestError ||
+    httpError instanceof NotFoundError ||
+    httpError instanceof ForbiddenRequestError ||
+    httpError instanceof UnauthorizedError ||
+    httpError instanceof ConflictError
   ) {
-    return error.message;
+    return httpError.message;
   }
 
   logger.error(error, `MCP tool call failed [tool=${toolName}] [actorId=${actorId}]`);
